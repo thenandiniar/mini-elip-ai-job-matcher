@@ -2,6 +2,12 @@
 
 Mini-Elip recommends jobs to a job seeker based on the work they want to do and the skills they list. Enter a search in the web app or call the FastAPI API directly. The bundled catalog contains fictional jobs.
 
+## Live demo
+
+[Open Mini-Elip](https://thenandiniar.github.io/mini-elip-ai-job-matcher/) to search the fictional catalog using BM25, browser-hosted MiniLM embeddings, and skill overlap. The first search downloads the model files, and the browser computes matches locally. If model loading fails, search switches to BM25 and labels the result. Run the FastAPI app locally for PostgreSQL imports, Ollama reranking, and the assistant.
+
+GitHub Actions publishes the browser demo on pushes to main. After changing the bundled jobs, run `python -m demo.generate_vectors` to refresh their browser embeddings.
+
 ## Run locally
 
 Python 3.12 or 3.13 is recommended. The first startup downloads the MiniLM embedding model. The sample catalog works without a database or an LLM.
