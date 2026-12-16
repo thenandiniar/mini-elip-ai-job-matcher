@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini-Elip | Job Matcher</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#162524;background:#eef3ee;color-scheme:light}
+*{box-sizing:border-box}body{margin:0}header{background:#113831;color:#eff9ec;padding:36px max(24px,calc((100vw - 1050px)/2))}
+nav{display:flex;justify-content:space-between;align-items:center}nav a{color:inherit}h1{font-size:clamp(2.4rem,5vw,4.7rem);line-height:1;margin:42px 0 12px;letter-spacing:-.06em}
+header p{color:#c8e1d1;margin-bottom:20px}main{max-width:1100px;margin:0 auto;padding:28px 24px;display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.6fr);gap:24px}
+section,article{background:white;border:1px solid #dbe5dc;border-radius:16px;padding:22px;margin-bottom:12px}h2,h3,p{margin-top:0}label{display:block;font-weight:650;margin:15px 0 6px}
+textarea,input{width:100%;font:inherit;padding:12px;border:1px solid #a2b5a8;border-radius:8px;background:#fafcf9}textarea{resize:vertical}button{font:inherit;margin-top:12px;background:#166048;color:white;border:0;border-radius:8px;padding:11px 18px;cursor:pointer}
+button:disabled{opacity:.55}small,.meta{color:#475f51}.tag{display:inline-block;background:#eff5ef;border-radius:6px;padding:4px 9px;margin:0 5px 5px 0}.chat{white-space:pre-wrap;overflow-wrap:anywhere}.result-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+@media(max-width:700px){main{grid-template-columns:1fr}header{padding:24px}}
+</style>
+</head>
+<body>
+<header><nav><strong>Mini-Elip</strong><a href="/docs">API docs</a></nav><h1>Find roles that fit.</h1><p>Explore demo jobs by interest and see how your skills line up.</p></header>
+<main>
+<div>
+<section>
+<h2>Your search</h2>
+<form id="search">
+<label for="preferences">What work interests you?</label>
+<textarea id="preferences" rows="3" maxlength="240" required>Build Python APIs and database-backed web services</textarea>
+<label for="skills">Your skills</label>
+<input id="skills" value="Python, FastAPI, PostgreSQL" aria-describedby="skill-help">
+<small id="skill-help">Separate skills with commas.</small><br>
+<button>Find jobs</button>
+</form>
+</section>
+<section>
+<h2>Job assistant</h2>
+<form id="agent"><label for="question">Ask about roles or skill gaps</label><textarea id="question" rows="2" maxlength="800" required></textarea><button>Ask assistant</button></form>
+<p id="chat" class="chat" role="status"></p><ul id="agent-roles" aria-label="Roles referenced by the assistant"></ul>
+</section>
+</div>
+<div><h2>Recommendations</h2><p id="status" role="status">Search to see matching roles.</p><div id="results"></div></div>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const history = [];
+const skills = () => byId('skills').value.split(',').map(s => s.trim()).filter(Boolean);
+function add(parent, tag, value, className) {
+  const item = document.createElement(tag);
+  item.textContent = value;
+  if (className) item.className = className;
+  parent.append(item);
+  return item;
+}
+async function post(url, body) {
+  const response = await fetch(url, {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+  });
+  const result = await response.json();
+  if (!response.ok) throw Error(typeof result.detail === 'string' ? result.detail : 'Check the search text and skills, then try again.');
+  return result;
+}
+function tagRow(card, label, tags) {
+  const row = add(card, 'div', '');
+  add(row, 'small', label + ' ');
+  for (const tag of tags.length ? tags : ['None']) add(row, 'span', tag, 'tag');
+}
+byId('search').addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = event.currentTarget.querySelector('button');
+  button.disabled = true;
+  byId('results').replaceChildren();
+  byId('status').textContent = 'Searching the job catalog…';
+  try {
+    const data = await post('/api/matches', {preferences: byId('preferences').value, skills: skills()});
+    const modes = {llm: 'LLM reranking', skills_and_retrieval: 'Search relevance and skill overlap', skills_and_retrieval_fallback: 'Search relevance and skill overlap · LLM unavailable'};
+    byId('status').textContent = data.matches.length ? modes[data.ranking] : 'No roles found.';
+    for (const match of data.matches) {
+      const card = add(byId('results'), 'article', '');
+      const head = add(card, 'div', '', 'result-head');
+      add(head, 'h3', match.job.title);
+      add(head, 'small', 'Score ' + Math.round(match.relevance * 100) + '/100');
+      add(card, 'p', match.job.company, 'meta');
+      add(card, 'p', match.job.description);
+      tagRow(card, 'Matched', match.matched_skills);
+      tagRow(card, 'To review', match.skills_to_review);
+      add(card, 'p', match.rationale, 'meta');
+    }
+  } catch (error) {
+    byId('status').textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+byId('agent').addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = event.currentTarget.querySelector('button');
+  const message = byId('question').value.trim();
+  if (!message) return;
+  button.disabled = true;
+  byId('chat').textContent = 'Looking up roles…';
+  byId('agent-roles').replaceChildren();
+  try {
+    const result = await post('/api/agent', {message, skills: skills(), history: history.slice(-6)});
+    history.push({question: message, answer: result.answer, job_ids: result.jobs.map(job => job.id)});
+    for (const job of result.jobs) add(byId('agent-roles'), 'li', job.title + ' · ' + job.company);
+    byId('chat').textContent = history.slice(-3).map(turn => turn.question + '\n' + turn.answer).join('\n\n');
+    byId('question').value = '';
+  } catch (error) {
+    byId('chat').textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+</body></html>

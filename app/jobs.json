@@ -1,0 +1,122 @@
+[
+  {
+    "id": "backend",
+    "title": "Backend Engineer",
+    "company": "Cedar Systems",
+    "description": "Build REST services and async workers for a developer platform.",
+    "skills": [
+      "Python",
+      "FastAPI",
+      "PostgreSQL",
+      "Docker"
+    ]
+  },
+  {
+    "id": "search",
+    "title": "Search Relevance Engineer",
+    "company": "Lattice Search",
+    "description": "Improve document search with sparse and dense retrieval, ranking evaluation and query understanding.",
+    "skills": [
+      "Python",
+      "Embeddings",
+      "BM25",
+      "Information Retrieval"
+    ]
+  },
+  {
+    "id": "ml",
+    "title": "Machine Learning Engineer",
+    "company": "Fern Labs",
+    "description": "Train and evaluate models, then package and serve them for production inference.",
+    "skills": [
+      "Python",
+      "PyTorch",
+      "ML Evaluation",
+      "Docker"
+    ]
+  },
+  {
+    "id": "data",
+    "title": "Analytics Engineer",
+    "company": "Northstar Retail",
+    "description": "Build reliable warehouse models and publish metrics for product and operations teams.",
+    "skills": [
+      "SQL",
+      "dbt",
+      "Data Modeling",
+      "Git"
+    ]
+  },
+  {
+    "id": "frontend",
+    "title": "Frontend Engineer",
+    "company": "Studio Bloom",
+    "description": "Build responsive interfaces and accessible component libraries for a design platform.",
+    "skills": [
+      "TypeScript",
+      "React",
+      "CSS",
+      "Accessibility"
+    ]
+  },
+  {
+    "id": "platform",
+    "title": "Platform Engineer",
+    "company": "Harbor Compute",
+    "description": "Maintain container infrastructure, observability and continuous delivery for internal teams.",
+    "skills": [
+      "Kubernetes",
+      "Terraform",
+      "Docker",
+      "CI/CD"
+    ]
+  },
+  {
+    "id": "product",
+    "title": "Product Designer",
+    "company": "Fieldwork",
+    "description": "Research onboarding needs, prototype flows and validate designs through usability sessions.",
+    "skills": [
+      "Figma",
+      "User Research",
+      "Prototyping",
+      "Accessibility"
+    ]
+  },
+  {
+    "id": "llm",
+    "title": "Applied AI Engineer",
+    "company": "Atlas Research",
+    "description": "Build retrieval-augmented assistants and evaluate generated answers against source documents.",
+    "skills": [
+      "Python",
+      "LLMs",
+      "Embeddings",
+      "RAG"
+    ]
+  },
+  {
+    "id": "qa",
+    "title": "QA Automation Engineer",
+    "company": "Beacon Tools",
+    "description": "Build regression suites and validate web interfaces and service contracts in CI.",
+    "skills": [
+      "Playwright",
+      "TypeScript",
+      "API Testing",
+      "CI/CD"
+    ]
+  },
+  {
+    "id": "engineering",
+    "title": "Data Engineer",
+    "company": "Riverline",
+    "description": "Build ingestion pipelines, schedule transformations and monitor warehouse data quality.",
+    "skills": [
+      "Python",
+      "SQL",
+      "Airflow",
+      "PostgreSQL"
+    ]
+  }
+]
